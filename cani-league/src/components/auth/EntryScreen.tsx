@@ -121,7 +121,7 @@ export function EntryScreen({
                 ¿Cuál es tu club?
               </h2>
               <p className="mt-0.5 mb-3 px-1 text-[length:min(0.8824rem,22.5px)] text-muted-foreground [text-wrap:pretty]">
-                Elige el tuyo y ya estás dentro. Este móvil se queda recordado y nadie más podrá entrar con tu club.
+                Elige el tuyo y ya estás dentro. Este dispositivo se queda recordado.
               </p>
 
               {error && (
