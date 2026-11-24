@@ -3,6 +3,8 @@ export type League = {
   name: string;
   season: string;
   created_at: string;
+  /** % que se suma al precio de mercado al pagar una cláusula. */
+  clause_surcharge?: number;
 };
 
 export type Team = {

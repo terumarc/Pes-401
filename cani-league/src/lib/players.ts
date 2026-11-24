@@ -300,6 +300,16 @@ export function getPlayerFixedPrice(playerOrTier: any): number {
   return TIER_FIXED_PRICES[tier] ?? 1_000_000;
 }
 
+/** Recargo por defecto de la cláusula de rescisión (en % sobre el precio de mercado). */
+export const DEFAULT_CLAUSE_SURCHARGE = 30;
+
+/** Lo que cuesta pagar la cláusula: precio de mercado + el recargo de la liga. */
+export function getClausePrice(basePrice: number, surchargePercent: number | string | null | undefined = DEFAULT_CLAUSE_SURCHARGE): number {
+  const n = Number(surchargePercent);
+  const pct = Number.isFinite(n) ? Math.max(0, n) : DEFAULT_CLAUSE_SURCHARGE;
+  return Math.round(basePrice * (1 + pct / 100));
+}
+
 export function getPlayerContractDuration(playerOrTier: any): number {
   const tier = getPlayerTierName(playerOrTier);
   return TIER_CONTRACT_DURATIONS[tier] ?? 0;

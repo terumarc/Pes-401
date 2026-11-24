@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/select";
 import { BudgetDisplay } from "@/components/finances/BudgetDisplay";
 import { PlayerAvatar } from "@/components/players/PlayerCard";
-import { getPlayerTier, getPlayerEffectiveRating } from "@/lib/players";
+import { DEFAULT_CLAUSE_SURCHARGE, getClausePrice, getPlayerTier, getPlayerEffectiveRating } from "@/lib/players";
 import { formatMoney } from "@/lib/format/money";
 import type { Player, Team } from "@/types";
 import { useViewer } from "@/components/auth/ViewerProvider";
@@ -32,6 +32,8 @@ type TransferModalProps = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     purchaseType?: "clausula" | "mercado";
+    /** % que se suma al precio al pagar la cláusula. */
+    clauseSurcharge?: number;
 };
 
 type Status = "idle" | "loading" | "success" | "error";
@@ -42,6 +44,7 @@ export function TransferModal({
     open,
     onOpenChange,
     purchaseType = "clausula",
+    clauseSurcharge = DEFAULT_CLAUSE_SURCHARGE,
 }: TransferModalProps) {
     const router = useRouter();
     const [, startTransition] = useTransition();
@@ -51,10 +54,10 @@ export function TransferModal({
     const [status, setStatus] = useState<Status>("idle");
     const [errorMsg, setErrorMsg] = useState("");
 
-    // Determine purchase price: if clausula, check clause_fee then transfer_price
+    // Cláusula = precio de mercado + recargo de la liga (el mismo cálculo que hace el servidor)
     const price =
-        purchaseType === "clausula" && player.clause_fee != null
-            ? player.clause_fee
+        purchaseType === "clausula"
+            ? getClausePrice(Number(player.transfer_price || 0), clauseSurcharge)
             : player.transfer_price;
 
     // Equipos disponibles (excluye el equipo actual del jugador y equipos de agentes libres)
@@ -129,7 +132,7 @@ export function TransferModal({
                     </DialogTitle>
                     <DialogDescription className="text-[length:min(0.8824rem,22.5px)] text-muted-foreground">
                         {isClausula
-                            ? "Ejecuta la cláusula contractual para incorporar al jugador inmediatamente."
+                            ? `Pagas su precio de mercado más un ${String(clauseSurcharge).replace(".", ",")} % y el jugador llega al momento. Su club cobra la cláusula entera.`
                             : "Ficha a este agente libre para reforzar la plantilla de tu club."}
                     </DialogDescription>
                 </DialogHeader>

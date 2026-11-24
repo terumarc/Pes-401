@@ -6,7 +6,7 @@ import { Search, X } from "lucide-react";
 import { PixelAvatar } from "@/components/fantasy/PixelAvatar";
 import { TransferModal } from "@/components/market/TransferModal";
 import { formatMoney } from "@/lib/format/money";
-import { getPlayerEffectiveRating, getPlayerFixedPrice, getPlayerTier, getPositionGroup } from "@/lib/players";
+import { DEFAULT_CLAUSE_SURCHARGE, getClausePrice, getPlayerEffectiveRating, getPlayerFixedPrice, getPlayerTier, getPositionGroup } from "@/lib/players";
 import { cn } from "@/lib/utils";
 import type { Player, Team } from "@/types";
 import { searchPlayersAction } from "@/app/actions/player-search";
@@ -97,6 +97,7 @@ export function PlayerBrowser({
   teams,
   mode,
   marketOpen = true,
+  clauseSurcharge = DEFAULT_CLAUSE_SURCHARGE,
 }: {
   /** Primera página (40) ya buscada en el servidor con los filtros por defecto. */
   initial: PlayerSearchResult;
@@ -104,6 +105,8 @@ export function PlayerBrowser({
   mode: "players" | "market";
   /** Con la ventana de fichajes cerrada los botones de fichar se desactivan. */
   marketOpen?: boolean;
+  /** % que se suma al precio de los jugadores de otros clubes (cláusula). */
+  clauseSurcharge?: number;
 }) {
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<(typeof GROUPS)[number]["key"]>("all");
@@ -254,6 +257,7 @@ export function PlayerBrowser({
                   tier={tier.tier}
                   mode={mode}
                   marketOpen={marketOpen}
+                  clauseSurcharge={clauseSurcharge}
                   onBuy={() => setBuying(p)}
                 />
               </li>
@@ -286,6 +290,7 @@ export function PlayerBrowser({
           open
           onOpenChange={(o) => !o && setBuying(null)}
           purchaseType={isFree(buying) ? "mercado" : "clausula"}
+          clauseSurcharge={clauseSurcharge}
         />
       )}
     </div>
@@ -398,6 +403,7 @@ function PlayerRow({
   tier,
   mode,
   marketOpen,
+  clauseSurcharge,
   onBuy,
 }: {
   p: Row;
@@ -406,9 +412,12 @@ function PlayerRow({
   tier: string;
   mode: "players" | "market";
   marketOpen: boolean;
+  clauseSurcharge: number;
   onBuy: () => void;
 }) {
-  const price = compactMoney(getPlayerFixedPrice(p));
+  // Los de otros clubes se compran por cláusula: precio + recargo.
+  const base = getPlayerFixedPrice(p);
+  const price = compactMoney(free ? base : getClausePrice(base, clauseSurcharge));
   const market = mode === "market";
   const href = `/players/${p.id}`;
 

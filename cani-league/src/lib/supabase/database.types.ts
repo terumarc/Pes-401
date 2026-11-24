@@ -526,18 +526,21 @@ export type Database = {
           name: string;
           season: string;
           created_at: string;
+          clause_surcharge: number;
         };
         Insert: {
           id?: string;
           name: string;
           season: string;
           created_at?: string;
+          clause_surcharge?: number;
         };
         Update: {
           id?: string;
           name?: string;
           season?: string;
           created_at?: string;
+          clause_surcharge?: number;
         };
         Relationships: [];
       };

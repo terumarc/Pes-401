@@ -37,6 +37,23 @@ export async function setRenewalPercentAction(leagueId: string, tier: string, pe
   return value;
 }
 
+/** Guarda el recargo de la cláusula de rescisión (en % sobre el precio de mercado). Solo admins. */
+export async function setClauseSurchargeAction(leagueId: string, percent: number): Promise<number> {
+  if (!Number.isFinite(percent) || percent < 0 || percent > 500) throw new Error("El recargo debe estar entre 0 y 500 %.");
+  const value = Math.round(percent * 100) / 100;
+  await requireAdmin();
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("leagues").update({ clause_surcharge: value }).eq("id", leagueId);
+  if (error) throw new Error(`No se pudo guardar el recargo: ${error.message}`);
+  refresh();
+  try {
+    revalidateTag("leagues", "max");
+    revalidatePath("/market");
+  } catch {}
+  return value;
+}
+
 /** Renueva un contrato acabado: el club paga la renovación y el contrato vuelve a estar completo. */
 export async function renewContractAction(playerId: string): Promise<{ cost: number }> {
   const supabase = await createClient();

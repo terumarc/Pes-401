@@ -94,8 +94,11 @@ export function FinancesPanel({
   teams,
   expiredByTeam = {},
   extra,
+  clauseSurcharge = 30,
 }: {
   teams: TeamWithStanding[];
+  /** % que se suma al precio al pagar una cláusula. */
+  clauseSurcharge?: number;
   /** Contratos acabados sin renovar de cada club. */
   expiredByTeam?: Record<string, number>;
   /** Secciones de contratos (acabados y renovaciones), entre Presupuestos y Normas. */
@@ -163,7 +166,7 @@ export function FinancesPanel({
         <ul className="overflow-hidden rounded-[22px] bg-card">
           {[
             ["Venta directa al mercado", "30 % del valor"],
-            ["Cláusula de rescisión", "100 % al club de origen"],
+            ["Cláusula de rescisión", `Precio + ${String(clauseSurcharge).replace(".", ",")} %, al club de origen`],
           ].map(([k, v]) => (
             <li key={k} className="flex min-h-11 items-center justify-between gap-3 border-b border-border px-4 py-3 text-[length:min(1rem,25.5px)]">
               <span>{k}</span>

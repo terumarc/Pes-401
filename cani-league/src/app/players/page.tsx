@@ -62,7 +62,7 @@ export default async function PlayersPage({ searchParams }: Props) {
         defaultTeamId={params.team}
       />
 
-      <PlayerBrowser mode="players" initial={initial} teams={teams} />
+      <PlayerBrowser mode="players" initial={initial} teams={teams} clauseSurcharge={league.clause_surcharge} />
     </div>
   );
 }

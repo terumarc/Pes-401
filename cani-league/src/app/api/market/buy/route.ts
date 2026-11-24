@@ -5,6 +5,7 @@ import { invalidateMemCache } from "@/lib/data/cache";
 import { revalidateTag, revalidatePath } from "next/cache";
 import { getMarketWindow } from "@/lib/data/season";
 import { authErrorResponse, requireTeam } from "@/lib/auth";
+import { DEFAULT_CLAUSE_SURCHARGE, getClausePrice } from "@/lib/players";
 
 export async function POST(request: Request) {
   try {
@@ -60,12 +61,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Determinar precio según tipo de compra
-    // Si es cláusula y existe clause_fee, usar clause_fee; de lo contrario transfer_price
-    const price =
-      type === "clausula" && (player as any).clause_fee != null
-        ? Number((player as any).clause_fee)
-        : Number(player.transfer_price || player.market_value || 0);
+    const basePrice = Number(player.transfer_price || player.market_value || 0);
 
     // 3. Verificar presupuesto del comprador
     const { data: buyer, error: buyerErr } = await supabase
@@ -79,6 +75,17 @@ export async function POST(request: Request) {
         { error: "Equipo comprador no encontrado" },
         { status: 404 }
       );
+    }
+
+    // 2. Precio: mercado = precio del jugador; cláusula = precio + recargo de la liga (editable en Finanzas)
+    let price = basePrice;
+    if (type === "clausula") {
+      const { data: league } = await supabase
+        .from("leagues")
+        .select("clause_surcharge")
+        .eq("id", buyer.league_id)
+        .maybeSingle();
+      price = getClausePrice(basePrice, Number(league?.clause_surcharge ?? DEFAULT_CLAUSE_SURCHARGE));
     }
 
     const window = await getMarketWindow(supabase, buyer.league_id);

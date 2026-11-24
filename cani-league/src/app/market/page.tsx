@@ -74,7 +74,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
         label="Secciones del mercado"
       />
       <MarketBanner window={window} />
-      {section === "jugadores" && <PlayerBrowser mode="market" initial={initial} teams={buyerTeams} marketOpen={window.open} />}
+      {section === "jugadores" && <PlayerBrowser mode="market" initial={initial} teams={buyerTeams} marketOpen={window.open} clauseSurcharge={league.clause_surcharge} />}
       {section === "ofertas" && <OfferList offers={offerViews} marketOpen={window.open} />}
       {section === "fichajes" && <TransferHistory transfers={transfers} />}
     </div>
