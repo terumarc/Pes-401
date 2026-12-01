@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/select";
 import { BudgetDisplay } from "@/components/finances/BudgetDisplay";
 import { PlayerAvatar } from "@/components/players/PlayerCard";
-import { DEFAULT_CLAUSE_SURCHARGE, getClausePrice, getPlayerTier, getPlayerEffectiveRating } from "@/lib/players";
+import { DEFAULT_CLAUSE_SURCHARGE, getClausePrice, getPlayerFixedPrice, getPlayerTier, getPlayerEffectiveRating } from "@/lib/players";
 import { formatMoney } from "@/lib/format/money";
 import type { Player, Team } from "@/types";
 import { useViewer } from "@/components/auth/ViewerProvider";
@@ -57,8 +57,8 @@ export function TransferModal({
     // Cláusula = precio de mercado + recargo de la liga (el mismo cálculo que hace el servidor)
     const price =
         purchaseType === "clausula"
-            ? getClausePrice(Number(player.transfer_price || 0), clauseSurcharge)
-            : player.transfer_price;
+            ? getClausePrice(getPlayerFixedPrice(player), clauseSurcharge)
+            : getPlayerFixedPrice(player);
 
     // Equipos disponibles (excluye el equipo actual del jugador y equipos de agentes libres)
     // Cada uno ficha para su club; un admin puede fichar para cualquiera.
