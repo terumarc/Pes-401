@@ -300,6 +300,14 @@ export function getPlayerFixedPrice(playerOrTier: any): number {
   return TIER_FIXED_PRICES[tier] ?? 1_000_000;
 }
 
+/** % del valor de mercado que cobra un club al vender (liberar) a un jugador. */
+export const SALE_PERCENT = 30;
+
+/** Lo que cobra el club al vender a un jugador: el 30 % de su valor (el precio fijo de su tier). */
+export function getSalePrice(playerOrTier: Parameters<typeof getPlayerFixedPrice>[0]): number {
+  return Math.round((getPlayerFixedPrice(playerOrTier) * SALE_PERCENT) / 100);
+}
+
 /** Recargo por defecto de la cláusula de rescisión (en % sobre el precio de mercado). */
 export const DEFAULT_CLAUSE_SURCHARGE = 30;
 

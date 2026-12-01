@@ -5,7 +5,7 @@ import { invalidateMemCache } from "@/lib/data/cache";
 import { revalidateTag, revalidatePath } from "next/cache";
 import { getMarketWindow } from "@/lib/data/season";
 import { authErrorResponse, requireTeam } from "@/lib/auth";
-import { DEFAULT_CLAUSE_SURCHARGE, getClausePrice } from "@/lib/players";
+import { DEFAULT_CLAUSE_SURCHARGE, getClausePrice, getPlayerFixedPrice } from "@/lib/players";
 
 export async function POST(request: Request) {
   try {
@@ -61,7 +61,16 @@ export async function POST(request: Request) {
       );
     }
 
-    const basePrice = Number(player.transfer_price || player.market_value || 0);
+    // Un jugador de otro club solo se ficha pagando su cláusula; nunca a precio de agente libre.
+    if (type === "mercado" && !isFreeAgent) {
+      return NextResponse.json(
+        { error: "Este jugador tiene club: solo se puede fichar pagando su cláusula o con una oferta" },
+        { status: 400 }
+      );
+    }
+
+    // Valor del jugador: el precio fijo de su tier (el mismo que se ve en Mercado)
+    const basePrice = getPlayerFixedPrice(player);
 
     // 3. Verificar presupuesto del comprador
     const { data: buyer, error: buyerErr } = await supabase

@@ -45,6 +45,7 @@ import {
   Trash2,
   Loader2,
 } from "lucide-react";
+import { SALE_PERCENT } from "@/lib/players";
 import type { Player, Team } from "@/types";
 
 type PlayerActionsProps = {
@@ -52,10 +53,8 @@ type PlayerActionsProps = {
   availableInMarket: boolean;
   teams: Team[];
   currentTeamId: string;
-  player?: Pick<
-    Player,
-    "id" | "name" | "photo_url" | "position" | "transfer_price" | "market_value" | "team_id"
-  >;
+  player?: Pick<Player, "id" | "name" | "photo_url" | "position" | "team_id"> &
+    Partial<Pick<Player, "overall" | "defending">> & { goalkeeping?: number | null };
   variant?: "default" | "compact" | "icon";
 };
 
@@ -90,8 +89,6 @@ export function PlayerActions({
     name: "Jugador",
     photo_url: null,
     position: "",
-    transfer_price: 0,
-    market_value: 0,
     team_id: currentTeamId,
   };
 
@@ -175,13 +172,13 @@ export function PlayerActions({
             </DropdownMenuItem>
             )}
 
-            {!isFreeAgent && owns && (
+            {!isFreeAgent && owns && player && (
               <DropdownMenuItem
                 onClick={() => setReleasing(true)}
                 className="flex items-center gap-2.5 cursor-pointer py-2 text-[length:min(0.8824rem,22.5px)]"
               >
                 <Coins className="size-4" />
-                <span>Liberar (+30% valor)</span>
+                <span>Liberar (+{SALE_PERCENT}% valor)</span>
               </DropdownMenuItem>
             )}
 
@@ -302,7 +299,7 @@ export function PlayerActions({
         className="px-4 "
       />
 
-      {!isFreeAgent && (
+      {!isFreeAgent && player && (
         <Button
           type="button"
           variant="outline"
@@ -310,7 +307,7 @@ export function PlayerActions({
           onClick={() => setReleasing(true)}
         >
           <Coins className="size-4" />
-          Liberar (+30%)
+          Liberar (+{SALE_PERCENT}%)
         </Button>
       )}
 

@@ -15,14 +15,13 @@ import { BudgetDisplay } from "@/components/finances/BudgetDisplay";
 import { PlayerAvatar } from "@/components/players/PlayerCard";
 import { releasePlayerClient } from "@/lib/data/mutations";
 import { formatMoney } from "@/lib/format/money";
+import { SALE_PERCENT, getPlayerFixedPrice, getSalePrice } from "@/lib/players";
 import { AlertCircle, ArrowRight, CheckCircle2, Coins, Loader2 } from "lucide-react";
 import type { Player, Team } from "@/types";
 
 type ReleasePlayerModalProps = {
-  player: Pick<
-    Player,
-    "id" | "name" | "photo_url" | "position" | "transfer_price" | "market_value" | "team_id"
-  >;
+  player: Pick<Player, "id" | "name" | "photo_url" | "position" | "team_id"> &
+    Partial<Pick<Player, "overall" | "defending">> & { goalkeeping?: number | null };
   currentTeam?: Pick<Team, "id" | "name" | "budget">;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -42,8 +41,10 @@ export function ReleasePlayerModal({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  const price = player.transfer_price || player.market_value || 0;
-  const releaseAmount = Math.round(price * 0.3);
+  // Mismo cálculo que el servidor: 30 % del valor de mercado (precio fijo de su tier)
+  const price = getPlayerFixedPrice(player);
+  const [paidAmount, setPaidAmount] = useState<number | null>(null);
+  const releaseAmount = paidAmount ?? getSalePrice(player);
   const currentBudget = currentTeam?.budget ?? 0;
   const newBudget = currentBudget + releaseAmount;
 
@@ -52,7 +53,8 @@ export function ReleasePlayerModal({
     setError(null);
 
     try {
-      await releasePlayerClient(player.id);
+      const res = await releasePlayerClient(player.id);
+      setPaidAmount(typeof res.releaseFee === "number" ? res.releaseFee : null);
       setSuccess(true);
       startTransition(() => {
         router.refresh();
@@ -69,6 +71,7 @@ export function ReleasePlayerModal({
     if (!isOpen) {
       setSuccess(false);
       setError(null);
+      setPaidAmount(null);
     }
     onOpenChange(isOpen);
   }
@@ -82,7 +85,7 @@ export function ReleasePlayerModal({
             Liberar Jugador al Mercado
           </DialogTitle>
           <DialogDescription>
-            Vende directamente al jugador por el <strong>30% de su precio</strong>.
+            Vende directamente al jugador por el <strong>{SALE_PERCENT}% de su valor</strong>.
           </DialogDescription>
         </DialogHeader>
 
@@ -121,7 +124,7 @@ export function ReleasePlayerModal({
             {/* Desglose de la venta */}
             <div className="rounded-2xl border bg-card p-4 space-y-3 text-sm">
               <div className="flex items-center justify-between text-muted-foreground">
-                <span>Precio del jugador:</span>
+                <span>Valor del jugador:</span>
                 <span className="font-semibold text-foreground">
                   <BudgetDisplay amount={price} size="sm" />
                 </span>
@@ -130,7 +133,7 @@ export function ReleasePlayerModal({
               <div className="flex items-center justify-between text-muted-foreground">
                 <span>Porcentaje de venta directa:</span>
                 <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-bold text-muted-foreground">
-                  30%
+                  {SALE_PERCENT}%
                 </span>
               </div>
 

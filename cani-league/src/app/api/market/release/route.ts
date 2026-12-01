@@ -5,6 +5,7 @@ import { invalidateMemCache } from "@/lib/data/cache";
 import { revalidateTag, revalidatePath } from "next/cache";
 import { getMarketWindow } from "@/lib/data/season";
 import { authErrorResponse, requireTeam } from "@/lib/auth";
+import { getPlayerFixedPrice, getSalePrice } from "@/lib/players";
 
 export async function POST(request: Request) {
   try {
@@ -70,9 +71,9 @@ export async function POST(request: Request) {
       );
     }
 
-    // 4. Calcular el 30% del precio (transfer_price o market_value)
-    const originalPrice = Number(player.transfer_price || player.market_value || 0);
-    const releaseFee = Math.round(originalPrice * 0.3);
+    // 4. Calcular el 30% de su valor: el mismo precio de tier que se ve en Mercado y en el valor de plantilla
+    const originalPrice = getPlayerFixedPrice(player);
+    const releaseFee = getSalePrice(player);
 
     const sellerTeam = player.team;
     const currentBudget = Number(sellerTeam.budget || 0);
